@@ -1,0 +1,33 @@
+name: Deploy to Cloudflare Workers
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fill in bindings
+        env:
+          KV_ID: ${{ vars.KV_NAMESPACE_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          test -n "$KV_ID" || { echo "Set the KV_NAMESPACE_ID repository variable"; exit 1; }
+          sed -i "s/__KV_NAMESPACE_ID__/$KV_ID/" wrangler.toml
+          if [ -n "$R2_BUCKET" ]; then
+            printf '\n[[r2_buckets]]\nbinding = "ATTACHMENTS"\nbucket_name = "%s"\n' "$R2_BUCKET" >> wrangler.toml
+          fi
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
