@@ -1,0 +1,16 @@
+name = "system-ai" # must match your existing Worker's name
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+keep_vars = true
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+run_worker_first = true
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "__KV_NAMESPACE_ID__"

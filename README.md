@@ -1,6 +1,6 @@
 # System AI
 
-A full-stack AI chat app that runs entirely on **Cloudflare Workers**. One Worker serves the UI and the API; conversations, accounts and long-term memory live in **Workers KV**, images in **R2**, and the model runs on **Workers AI**. No build step, no framework, no separate server.
+A full-stack AI chat app that runs entirely on **Cloudflare Workers**. One Worker serves the UI and the API; conversations, accounts and long-term memory live in **Workers KV**, images in **R2**, and the model runs on **Workers AI**. MVC layout, no framework, no separate server.
 
 **Live demo:** https://ai.hossein.my.id
 choose create account if its the first time your using the website signup and whenever you want to go back to your account use login.
@@ -159,24 +159,25 @@ npx wrangler kv namespace create KV
 npx wrangler r2 bucket create system-ai-attachments   # optional: image attachments
 ```
 
-**2. Add a `wrangler.toml`**
+**2. Configure** `wrangler.toml` (included). Replace `__KV_NAMESPACE_ID__` for a manual deploy; don't commit the change if you use the workflow.
 
-```toml
-name = "system-ai"
-main = "worker.js"
-compatibility_date = "2025-06-01"   # use a current date
+### Project layout
 
-[ai]
-binding = "AI"
-
-[[kv_namespaces]]
-binding = "KV"
-id = "<id printed by the command above>"
-
-[[r2_buckets]]                      # optional
-binding = "ATTACHMENTS"
-bucket_name = "system-ai-attachments"
 ```
+src/index.js, router.js   entry point and routing
+src/models/               data access (KV, R2) and domain logic
+src/views/                JSON and export responses
+src/controllers/          request handling
+src/services, middleware/ auth, search, security
+public/                   UI: index.html, css/, js/{models,views,controllers}, favicon.png
+```
+
+### Automatic deploys
+
+Every push to `main` deploys. In GitHub, under Settings → Secrets and variables → Actions, add:
+
+- Secrets: `CLOUDFLARE_API_TOKEN` (use the "Edit Cloudflare Workers" template) and `CLOUDFLARE_ACCOUNT_ID`
+- Variables: `KV_NAMESPACE_ID` (your **existing** namespace), and `R2_BUCKET` if you use image attachments
 
 **3. Set secrets**
 
@@ -239,14 +240,11 @@ Being upfront about what this is and isn't:
 - **Memory matching is English-only.** Deduplication and relevance scoring tokenize on ASCII letters and digits, so Persian memories can be stored and shown but aren't matched by relevance. They fall back to value-based selection. Embeddings would fix this.
 - **Sessions can't be revoked.** JWTs are valid for 7 days and live in `localStorage`; there is no refresh-token or server-side session list.
 - **Keyword search scans every conversation**, which is fine at personal scale but is O(n) in KV reads.
-- **The CSP allows inline scripts**, because the UI is embedded in the Worker. Markdown output is sanitized with DOMPurify, but a strict nonce-based CSP would be better.
-- **The whole frontend is a template string inside `worker.js`**, which keeps deployment to a single file at the cost of editor tooling and modularity.
 - **No automated tests yet.**
 - The app depends on Workers AI free-tier limits; when they are hit, the UI shows a friendly message.
 
 ## Roadmap
 
-- [ ] Split the Worker into modules (routing, storage, memory, UI)
 - [ ] Tests for the memory logic (dedupe, scoring, lifecycle) and the pagination layer
 - [ ] GitHub Actions for lint and tests
 - [ ] Embedding-based memory retrieval (language-independent)

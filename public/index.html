@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+
+<html lang="en" data-theme="dark"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"> <title>Free AI • Ultimate Chatting Experience</title>
+<link rel="shortcut icon" href="/favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com"> <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Vazirmatn:wght@300;400;500;600&display=swap" rel="stylesheet"> <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script> <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.5/dist/purify.min.js"></script> <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"> <link rel="stylesheet" href="/css/app.css"> </head> <body>
+<!-- AUTH SCREEN (visible until login) --> <div id="authScreen" class="auth-screen"> <div class="auth-card"> <div class="auth-brand-mark"><i class="fas fa-terminal"></i></div> <h2 data-i18n="authTitle">System Authentication</h2> <p class="auth-subtitle" id="authSubtitle"></p> <div class="auth-tabs" role="tablist"> <button type="button" class="auth-tab" id="tabLogin" role="tab" data-mode="login" data-i18n="tabLogin">Log in</button> <button type="button" class="auth-tab" id="tabSignup" role="tab" data-mode="signup" data-i18n="tabSignup">Sign up</button> </div> <form id="authForm" novalidate> <div class="auth-field" id="fieldUser"> <label class="auth-field-label" for="authUsername" data-i18n="usernameLabel">Username</label> <input type="text" id="authUsername" name="username" data-i18n-placeholder="usernamePlaceholder" placeholder="Enter your username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-describedby="hintUser"> <div class="auth-hint" id="hintUser"></div> </div> <div class="auth-field" id="fieldPass"> <label class="auth-field-label" for="authPassword" data-i18n="passwordLabel">Password</label> <div class="pw-wrap"> <input type="password" id="authPassword" name="password" data-i18n-placeholder="passwordPlaceholder" placeholder="Enter your password" autocomplete="current-password" enterkeyhint="go" aria-describedby="hintPass"> <button type="button" class="pw-toggle" id="pwToggle" aria-pressed="false"><i class="fas fa-eye"></i></button> </div> <div class="pw-meter" id="pwMeter" data-level="0" hidden><i></i><i></i><i></i></div> <div class="auth-hint" id="hintPass"></div> </div> <div class="auth-field" id="fieldConfirm" hidden> <label class="auth-field-label" for="authConfirm" data-i18n="confirmLabel">Confirm password</label> <input type="password" id="authConfirm" name="confirm" data-i18n-placeholder="confirmPlaceholder" placeholder="Re-enter your password" autocomplete="new-password" enterkeyhint="go" aria-describedby="hintConfirm"> <div class="auth-hint" id="hintConfirm"></div> </div> <div class="auth-buttons"> <button type="submit" id="authSubmit"><span id="authSubmitLabel"></span></button> </div> <div id="authError" role="alert" aria-live="assertive"></div> </form> <p class="auth-switch"><span id="authSwitchText"></span> <button type="button" class="auth-link" id="authSwitch"></button></p> <div class="auth-lang-row"> <div class="lang-toggle" id="authLangToggle" data-lang="en"> <div class="lang-toggle-slider"></div> <button type="button" data-lang-btn="en" class="active">EN</button> <button type="button" data-lang-btn="fa">FA</button> </div> </div> <div class="footer-bottom"> <span data-i18n="footCreated">Created with</span> <span class="heart" role="img" aria-label="love">❤️</span> <span>&amp;</span> <span class="coffee" role="img" aria-label="coffee">☕</span> <span data-i18n="footBy">by</span> <span class="credit-name">Hossein Seyed Bagheri</span> <a class="github-link" href="https://github.com/hosseinb1111/cloudflare-based-AI" target="_blank" rel="noopener noreferrer" aria-label="View project on GitHub" title="View on GitHub"> <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg> </a> </div> </div> </div>
+
+<!-- MAIN APP (hidden until authenticated) -->
+
+<div id="appContainer" class="app-container"> <header class="topbar"> <div style="display: flex; align-items: center; gap: 12px;"> <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"><i class="fas fa-bars"></i></button> <div class="brand"> <div class="brand-mark"><i class="fas fa-terminal"></i></div> <div class="brand-text"><strong>System_AI</strong></div> </div> </div> <div class="topbar-right" style="position: relative;"> <div class="username-pill"><i class="fas fa-user-astronaut"></i> <span id="usernameDisplay">Guest</span></div> <button class="settings-btn" id="settingsToggleBtn" aria-label="Settings" title="Settings"><i class="fas fa-gear"></i></button> <div class="settings-menu" id="settingsMenu"> <div class="settings-row"> <span class="settings-row-label" data-i18n="languageLabel">Language</span> <div class="lang-toggle small" id="settingsLangToggle" data-lang="en"> <div class="lang-toggle-slider"></div> <button type="button" data-lang-btn="en" class="active">EN</button> <button type="button" data-lang-btn="fa">FA</button> </div> </div> <div class="settings-row"> <span class="settings-row-label" data-i18n="themeLabel">Theme</span> <div class="theme-switch-row"> <button type="button" class="theme-pill-btn" id="themeDarkBtn" data-i18n="themeDark">Dark</button> <button type="button" class="theme-pill-btn" id="themeLightBtn" data-i18n="themeLight">Light</button> </div> </div> <div class="settings-row"> <span class="settings-row-label" data-i18n="memoryLabel">AI Memory</span> <button type="button" class="settings-open-btn" id="openMemoryBtn"><i class="fas fa-brain"></i> <span data-i18n="manageMemory">Manage memory</span></button> </div> <button class="settings-logout-btn" id="settingsLogoutBtn"><i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Logout</span></button> </div> <button id="logoutBtn" style="background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 4px;" title="Logout"><i class="fas fa-sign-out-alt"></i></button> </div> </header>
+
+<div class="app-layout">
+  <div class="overlay" id="overlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="new-chat-btn" id="newChatBtn"><i class="fas fa-plus"></i> <span data-i18n="newChat">Initialize</span></div>
+    <div class="search-box-wrap">
+      <div class="search-box">
+        <i class="fas fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Search conversations...">
+        <button class="search-clear-btn" id="searchClearBtn"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="search-results-panel" id="searchResultsPanel"></div>
+    </div>
+    <div style="flex: 1; display: flex; flex-direction: column; min-height: 0;">
+      <div class="sidebar-title" data-i18n="sessions">Sessions</div>
+      <div id="conversationList" class="history-list" style="margin-top: 12px;"></div>
+    </div>
+  </aside>
+  <main class="main-chat">
+    <div class="chat-container">
+      <div class="chat-toolbar">
+        <div class="export-wrap">
+          <button class="export-btn" id="exportBtn"><i class="fas fa-file-export"></i> <span data-i18n="export">Export</span></button>
+          <div class="export-menu" id="exportMenu">
+            <button data-format="markdown"><i class="fab fa-markdown"></i>&nbsp; Markdown (.md)</button>
+            <button data-format="txt"><i class="fas fa-file-alt"></i>&nbsp; Plain text (.txt)</button>
+            <button data-format="html"><i class="fas fa-file-code"></i>&nbsp; HTML (.html)</button>
+            <button data-format="json"><i class="fas fa-file-code"></i>&nbsp; JSON (.json)</button>
+          </div>
+        </div>
+      </div>
+      <div class="messages" id="messagesContainer"></div>
+      <div class="input-area">
+        <div id="imagePreviewContainer" class="image-preview-container"></div>
+        <div class="input-shell">
+          <button id="uploadBtn" class="upload-btn" aria-label="Upload image" data-i18n-title="uploadImage" title="Upload image"><i class="fas fa-paperclip"></i></button>
+          <input type="file" id="fileInput" accept="image/png,image/jpeg,image/jpg,image/gif,image/webp" multiple style="display: none;">
+          <button id="webSearchBtn" class="web-search-btn" aria-label="Toggle web search" data-i18n-title="webSearchToggle" title="Web search"><i class="fas fa-globe"></i><span class="web-search-label" data-i18n="webSearchToggle">Web search</span></button>
+          <textarea id="userInput" rows="1" data-i18n-placeholder="inputPlaceholder" placeholder="Execute query... (Shift+Enter for new line)"></textarea>
+          <button id="sendBtn" class="send-btn" aria-label="Send message"><i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</div>
+
+<div class="drop-overlay" id="dropOverlay">
+  <div class="drop-overlay-inner">
+    <i class="fas fa-cloud-arrow-up"></i>
+    <p data-i18n="dropImagesHere">Drop images to attach</p>
+  </div>
+</div>
+
+<div id="memoryModal">
+  <div class="mem-panel">
+    <div class="mem-head">
+      <h2><i class="fas fa-brain"></i> <span data-i18n="memoryManagerTitle">Memory Manager</span></h2>
+      <p data-i18n="memoryManagerSubtitle">What the AI remembers about you</p>
+    </div>
+    <div class="mem-row">
+      <div class="mem-toggle">
+        <span data-i18n="autoMemoryLabel">Automatic memory</span>
+        <label class="mem-switch"><input type="checkbox" id="autoMemoryToggle"><span class="mem-track"></span></label>
+      </div>
+      <span class="mem-count" id="memoryCountBadge"><i class="fas fa-database"></i> 0</span>
+    </div>
+    <div class="mem-toolbar">
+      <div class="mem-search"><i class="fas fa-magnifying-glass"></i><input type="text" id="memorySearchInput" placeholder="Search memories..."></div>
+      <select class="mem-sort" id="memorySortSelect">
+        <option value="newest">Newest</option><option value="oldest">Oldest</option>
+        <option value="manual">Manual first</option><option value="auto">Auto first</option>
+        <option value="favorite">Favorites first</option>
+      </select>
+    </div>
+    <div class="mem-bulk" id="memoryBulkBar">
+      <span class="mem-bulk-label" id="memoryBulkCount">0 selected</span>
+      <div class="mem-bulk-actions">
+        <button class="mem-bulk-btn" id="memoryBulkSelectAll"><i class="fas fa-check-double" style="margin-right:4px;"></i>Select all</button>
+        <button class="mem-bulk-btn danger" id="memoryBulkDelete"><i class="fas fa-trash-alt" style="margin-right:4px;"></i>Delete</button>
+      </div>
+    </div>
+    <div class="mem-list" id="memoryList"></div>
+    <div class="mem-add">
+      <input type="text" id="memoryAddInput" data-i18n-placeholder="memoryAddPlaceholder" placeholder="Add a memory manually...">
+      <button class="mem-add-btn" id="memoryAddBtn"><i class="fas fa-plus"></i></button>
+    </div>
+    <button class="mem-close" id="memoryCloseBtn" data-i18n="close">Close</button>
+  </div>
+</div>
+<div class="mem-toast" id="memoryToast"><span id="memoryToastText"></span><button id="memoryToastUndo" style="display:none;">Undo</button></div>
+<div class="mem-toast" id="webSearchToast"><span id="webSearchToastText"></span></div>
+
+<script src="/js/models/client-model.js"></script>
+<script src="/js/views/ui-view.js"></script>
+<script src="/js/views/search-view.js"></script>
+<script src="/js/views/chat-view.js"></script>
+<script src="/js/views/memory-view.js"></script>
+<script src="/js/controllers/chat-controller.js"></script>
+<script src="/js/controllers/auth-controller.js"></script>
+<script src="/js/controllers/memory-controller.js"></script>
+<script src="/js/controllers/conversation-controller.js"></script>
+<script src="/js/models/state.js"></script>
+<script src="/js/controllers/bootstrap.js"></script>
+
+</body> </html>
