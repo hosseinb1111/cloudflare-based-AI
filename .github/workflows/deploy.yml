@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Fill in bindings
         env:
           KV_ID: ${{ vars.KV_NAMESPACE_ID }}
@@ -27,7 +28,9 @@ jobs:
           if [ -n "$R2_BUCKET" ]; then
             printf '\n[[r2_buckets]]\nbinding = "ATTACHMENTS"\nbucket_name = "%s"\n' "$R2_BUCKET" >> wrangler.toml
           fi
+
       - uses: cloudflare/wrangler-action@v3
         with:
+          wranglerVersion: "4.177.0"
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
