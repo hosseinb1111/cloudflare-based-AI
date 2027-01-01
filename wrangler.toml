@@ -1,4 +1,4 @@
-name = "f8c" # must match your existing Worker's name
+name = "system-ai-mvc" # must match your existing Worker's name
 main = "src/index.js"
 compatibility_date = "2026-01-01"
 keep_vars = true
